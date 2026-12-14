@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="أداة عربية لإنشاء الفواتير وعروض الأسعار للمستقلين وحفظها PDF من المتصفح، دون حساب أو إرسال بيانات.">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>سعّرها | الفواتير وعروض الأسعار</title>
+<link rel="stylesheet" href="style.css">
+<script src="money.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<header class="top"><span class="brand"><span class="logo" aria-hidden="true">س</span> سعّرها <small>مستندات الأعمال</small></span><span class="badge">● يعمل محلياً في متصفحك</span></header>
+<main class="layout">
+<div class="work">
+<section class="hero"><div class="eyebrow">أداة عربية للمستقلين والأعمال الصغيرة</div><h1>فاتورة مرتبة.<br><em>بثلاث خطوات.</em></h1><p>اكتب بيانات العمل، أضف البنود، واحفظ مستندك بصيغة PDF. لا حساب، ولا رفع للبيانات.</p></section>
+<form id="editor">
+<section class="card"><h2><span>١</span> بيانات المستند</h2><div class="fields">
+<label>نوع المستند<select id="kind"><option value="invoice">فاتورة</option><option value="quote">عرض سعر</option></select></label>
+<label>العملة<select id="currency"><option value="IQD">دينار عراقي (IQD)</option><option value="USD">دولار أمريكي (USD)</option></select></label>
+<label>رقم المستند<input id="number" maxlength="35" placeholder="مثلاً: 001"></label>
+<label>التاريخ<input id="date" type="date"></label>
+<label>اسم مقدم الخدمة<input id="vendor" maxlength="100" placeholder="اسمك أو اسم نشاطك" required></label>
+<label>اسم العميل<input id="client" maxlength="100" placeholder="اسم الفرد أو الشركة" required></label>
+</div></section>
+<section class="card"><h2><span>٢</span> بنود العمل</h2><div id="lines"></div><button id="add" class="subtle" type="button">＋ أضف بنداً</button>
+<label class="notes">ملاحظات اختيارية<textarea id="notes" rows="2" maxlength="500" placeholder="شروط الدفع أو مدة صلاحية العرض…"></textarea></label>
+<p class="hint" id="precision">الكمية: حتى ٣ منازل عشرية. سعر الوحدة بالدينار: حتى ٣ منازل عشرية.</p></section>
+<details id="feeBox" class="card" hidden><summary>حاسبة التسعير بعد عمولة المنصة</summary><p>اعرف أقل سعر تحتاج تعرضه حتى يبقى لك الصافي المطلوب بعد عمولة نسبية. الحاسبة لا تغيّر بنود المستند أو مجموعه، ولا تشمل الرسوم الثابتة.</p><div class="fields"><label>الصافي المطلوب<input id="net" dir="ltr" inputmode="decimal" maxlength="24" placeholder="0"></label><label>نسبة العمولة (%)<input id="fee" dir="ltr" inputmode="decimal" maxlength="8" placeholder="10"></label></div><p id="feeResult" role="status" aria-live="polite"></p></details>
+<section class="card"><h2><span>٣</span> احفظ مستندك</h2><p>من نافذة الطباعة اختر «حفظ بتنسيق PDF». المستند غير ضريبي، ولا يُعد إثبات دفع.</p>
+<div class="buttons"><button class="primary" id="print" type="submit">طباعة / حفظ PDF</button><button class="subtle" id="sample" type="button">بيانات تجريبية</button><button class="subtle" id="clearAll" type="button">مسح</button></div><p id="status" role="status" aria-live="polite" class="status"></p></section>
+</form></div>
+<aside class="preview"><div class="previewtitle">معاينة مباشرة</div><article class="paper" id="paper">
+<header class="paperhead"><div><div class="eyebrow">مستند أعمال</div><h2 id="pKind">فاتورة</h2></div><div id="pNumber" dir="auto"></div></header>
+<div class="paperdate" id="pDate"></div>
+<section class="people"><div><strong>مقدم الخدمة</strong><div id="pVendor" dir="auto"></div></div><div><strong>العميل</strong><div id="pClient" dir="auto"></div></div></section>
+<table><thead><tr><th scope="col">البند</th><th scope="col">الكمية</th><th scope="col">السعر</th><th scope="col">المجموع</th></tr></thead><tbody id="pRows"></tbody></table>
+<div class="grand"><strong>الإجمالي</strong><bdi id="pTotal"></bdi></div>
+<p id="pNotes" class="paperNotes" dir="auto"></p><footer class="paperfoot">مستند غير ضريبي • لا يُعد إثبات دفع</footer>
+</article></aside>
+</main>
+<footer class="sitefoot">سعّرها · تُزال البيانات عند إعادة تحميل الصفحة. لا تُخزّنها الأداة ولا ترسلها لأي جهة.</footer>
+<template id="line"><div class="line"><label class="descr">الوصف<input class="desc" maxlength="140" placeholder="اسم الخدمة أو المنتج" required></label><label>الكمية<input class="qty" type="text" dir="ltr" inputmode="decimal" maxlength="24" value="1" required></label><label>سعر الوحدة<input class="unit" type="text" dir="ltr" inputmode="decimal" maxlength="24" placeholder="0" required></label><button class="del" aria-label="حذف البند" type="button">×</button></div></template>
+</body></html>
